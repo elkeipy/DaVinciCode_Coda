@@ -28,6 +28,9 @@ import {
   sortTiles,
 } from '@davinci/shared';
 
+/** 연결이 끊긴 세션을 재접속용으로 보관하는 시간(ms) */
+export const SESSION_RETENTION_MS = 5 * 60_000;
+
 export class AppStore {
   sessions = new Map<string, PlayerSession>();
   socketToSession = new Map<string, string>();
@@ -38,6 +41,7 @@ export class AppStore {
   nicknameCounts = new Map<string, number>();
   private drawCooldownTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private guessDeadlineTimers = new Map<string, ReturnType<typeof setTimeout>>();
+  private sessionExpiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private onGameTimerComplete: ((roomId: string) => void) | null = null;
 
   setGameTimerHandler(handler: (roomId: string) => void): void {
@@ -231,6 +235,8 @@ export class AppStore {
     if (!session || session.reconnectToken !== reconnectToken) {
       return null;
     }
+    clearTimeout(this.sessionExpiryTimers.get(sessionId));
+    this.sessionExpiryTimers.delete(sessionId);
     this.socketToSession.delete(session.socketId);
     session.socketId = socketId;
     this.socketToSession.set(socketId, sessionId);
@@ -251,12 +257,20 @@ export class AppStore {
     if (session.roomId) {
       this.leaveRoom(session.sessionId);
     }
+    this.sessionExpiryTimers.set(
+      session.sessionId,
+      setTimeout(() => {
+        this.sessions.delete(session.sessionId);
+        this.sessionExpiryTimers.delete(session.sessionId);
+      }, SESSION_RETENTION_MS),
+    );
     return session;
   }
 
   getLobbyState(): LobbyState {
     const rooms: RoomSummary[] = [...this.rooms.values()].map((room) => this.toRoomSummary(room));
-    const onlineUsers: OnlineUser[] = [...this.sessions.values()].map((s) => ({
+    const connected = [...this.sessions.values()].filter((s) => this.socketToSession.has(s.socketId));
+    const onlineUsers: OnlineUser[] = connected.map((s) => ({
       sessionId: s.sessionId,
       nickname: s.nickname,
       roomId: s.roomId,

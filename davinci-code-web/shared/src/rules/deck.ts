@@ -70,7 +70,8 @@ export function getDealCount(playerCount: number): number {
 }
 
 export function dealTiles(playerCount: number): { hands: Tile[][]; drawPile: Tile[] } {
-  const deck = shuffleDeck(createFullDeck());
+  // 섞은 뒤 id를 다시 매긴다. 생성 순서 id는 값과 1:1이라 클라이언트에서 역산할 수 있다.
+  const deck = shuffleDeck(createFullDeck()).map((tile, index) => ({ ...tile, id: `tile-${index + 1}` }));
   const count = getDealCount(playerCount);
   const hands: Tile[][] = Array.from({ length: playerCount }, () => []);
   const dealt = count * playerCount;

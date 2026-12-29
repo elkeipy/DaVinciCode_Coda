@@ -25,7 +25,7 @@ interface AppState {
   roomMessages: ChatMessage[];
   error: string | null;
   setConnected: (v: boolean) => void;
-  setSession: (sessionId: string, nickname: string) => void;
+  setSession: (sessionId: string, nickname: string, reconnectToken: string) => void;
   setLobby: (lobby: LobbyState) => void;
   setRoom: (room: RoomState | null) => void;
   setGame: (game: GameView | null) => void;
@@ -46,8 +46,9 @@ export const useAppStore = create<AppState>((set) => ({
   roomMessages: [],
   error: null,
   setConnected: (connected) => set({ connected }),
-  setSession: (sessionId, nickname) => {
+  setSession: (sessionId, nickname, reconnectToken) => {
     localStorage.setItem('davinci_sessionId', sessionId);
+    localStorage.setItem('davinci_reconnectToken', reconnectToken);
     localStorage.setItem('davinci_nickname', nickname);
     set({ sessionId, nickname });
   },

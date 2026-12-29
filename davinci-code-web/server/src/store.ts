@@ -211,6 +211,7 @@ export class AppStore {
     const uniqueNickname = this.createUniqueNickname(nickname.trim());
     const session: PlayerSession = {
       sessionId: randomUUID(),
+      reconnectToken: randomUUID(),
       nickname: uniqueNickname,
       socketId,
       roomId: null,
@@ -221,9 +222,13 @@ export class AppStore {
     return session;
   }
 
-  reconnectSession(socketId: string, sessionId: string): PlayerSession | null {
+  reconnectSession(
+    socketId: string,
+    sessionId: string,
+    reconnectToken: string | undefined,
+  ): PlayerSession | null {
     const session = this.sessions.get(sessionId);
-    if (!session) {
+    if (!session || session.reconnectToken !== reconnectToken) {
       return null;
     }
     this.socketToSession.delete(session.socketId);

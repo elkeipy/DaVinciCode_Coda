@@ -32,3 +32,5 @@ YYYY-MM-DD HH:mm | command | summary | linked files
 2026-06-25 23:22 | save | 버전 1.1.0 검증 및 Pages 자동 트리거 보강(VERSION path) | [[dev-tasks/deploy-render-pages]], [[VERSION]]
 
 2026-12-29 22:12 | save | README 랜딩페이지형 개편 — 플레이 CTA·스크린샷·룰 요약, v1.1.0 반영 | [[README]]
+2026-12-29 22:23 | save | 상대 패 노출 수정 — game:state에 숨김 타일·더미 값 마스킹, 타일 id 재부여 | [[concepts/game-rules]]
+2026-12-29 22:31 | save | 세션 가로채기 수정 — 재접속에 비밀 reconnectToken 필수화 | [[projects/project-davinci-code]]

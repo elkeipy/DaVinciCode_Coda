@@ -60,7 +60,10 @@ export interface GameState {
 }
 
 export interface PlayerSession {
+  /** 로비에 공개되는 식별자. 인증에 쓰지 않는다. */
   sessionId: string;
+  /** 재접속 인증용 비밀 값. 본인 소켓에만 보낸다. */
+  reconnectToken: string;
   nickname: string;
   socketId: string;
   roomId: string | null;

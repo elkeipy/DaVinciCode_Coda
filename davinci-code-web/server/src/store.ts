@@ -38,7 +38,6 @@ export class AppStore {
   games = new Map<string, GameState>();
   lobbyChats: ChatMessage[] = [];
   roomChats = new Map<string, ChatMessage[]>();
-  nicknameCounts = new Map<string, number>();
   private drawCooldownTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private guessDeadlineTimers = new Map<string, ReturnType<typeof setTimeout>>();
   private sessionExpiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
@@ -201,17 +200,24 @@ export class AppStore {
   }
 
   createUniqueNickname(nickname: string): string {
-    const count = this.nicknameCounts.get(nickname) ?? 0;
-    if (count === 0) {
-      this.nicknameCounts.set(nickname, 1);
-      return nickname;
+    const used = new Set(this.getConnectedSessions().map((s) => s.nickname));
+    let unique = nickname;
+    for (let n = 2; used.has(unique); n += 1) {
+      unique = `${nickname}#${n}`;
     }
-    const unique = `${nickname}#${count + 1}`;
-    this.nicknameCounts.set(nickname, count + 1);
     return unique;
   }
 
+  private isConnected(session: PlayerSession): boolean {
+    return this.socketToSession.get(session.socketId) === session.sessionId;
+  }
+
+  private getConnectedSessions(): PlayerSession[] {
+    return [...this.sessions.values()].filter((s) => this.isConnected(s));
+  }
+
   registerSession(socketId: string, nickname: string): PlayerSession {
+    this.removeSocket(socketId);
     const uniqueNickname = this.createUniqueNickname(nickname.trim());
     const session: PlayerSession = {
       sessionId: randomUUID(),
@@ -234,6 +240,10 @@ export class AppStore {
     const session = this.sessions.get(sessionId);
     if (!session || session.reconnectToken !== reconnectToken) {
       return null;
+    }
+    if (!this.isConnected(session)) {
+      // 자리를 비운 사이 다른 사람이 같은 닉네임을 쓰고 있을 수 있다.
+      session.nickname = this.createUniqueNickname(session.nickname);
     }
     clearTimeout(this.sessionExpiryTimers.get(sessionId));
     this.sessionExpiryTimers.delete(sessionId);
@@ -269,8 +279,7 @@ export class AppStore {
 
   getLobbyState(): LobbyState {
     const rooms: RoomSummary[] = [...this.rooms.values()].map((room) => this.toRoomSummary(room));
-    const connected = [...this.sessions.values()].filter((s) => this.socketToSession.has(s.socketId));
-    const onlineUsers: OnlineUser[] = connected.map((s) => ({
+    const onlineUsers: OnlineUser[] = this.getConnectedSessions().map((s) => ({
       sessionId: s.sessionId,
       nickname: s.nickname,
       roomId: s.roomId,
@@ -321,16 +330,16 @@ export class AppStore {
     const session = this.sessions.get(sessionId);
     const room = this.rooms.get(roomId);
     if (!session || !room) {
-      throw new Error('Invalid room or session');
+      throw new Error('방을 찾을 수 없습니다.');
     }
     if (session.roomId) {
       throw new Error('Already in a room');
     }
     if (room.playerIds.length >= room.maxPlayers) {
-      throw new Error('Room is full');
+      throw new Error('방이 가득 찼습니다.');
     }
     if (room.status !== 'waiting') {
-      throw new Error('Game already in progress');
+      throw new Error('이미 게임이 진행 중인 방입니다.');
     }
     room.playerIds.push(sessionId);
     session.roomId = roomId;

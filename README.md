@@ -6,7 +6,7 @@
 
 설치 없이 브라우저에서 바로 즐기는 **2~4인 실시간 다빈치코드**
 
-[![Version](https://img.shields.io/badge/version-1.1.1-5eead4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.2-5eead4)](CHANGELOG.md)
 [![Deploy](https://github.com/elkeipy/DaVinciCode_Coda/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/elkeipy/DaVinciCode_Coda/actions/workflows/deploy-pages.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?logo=react)

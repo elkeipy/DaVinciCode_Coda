@@ -20,6 +20,8 @@ export default function EntryPage() {
       return;
     }
     setLoading(true);
+    // 새로 입장하므로 저장된 세션으로 재접속을 시도하지 않게 한다.
+    useAppStore.getState().clearSession();
     useAppStore.getState().setError(null);
     const socket = getSocket();
     let timeoutId: ReturnType<typeof setTimeout>;

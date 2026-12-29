@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { io, Socket } from 'socket.io-client';
 import type { ChatMessage, GameState, LobbyState, PlayerBoard, RoomState } from '@davinci/shared';
 import { useAppStore } from '../stores/sessionStore';
@@ -15,10 +16,24 @@ export function getSocket(): Socket {
 }
 
 export function useSocket(): Socket {
+  const navigate = useNavigate();
+
   useEffect(() => {
     const s = getSocket();
 
-    const onConnect = () => useAppStore.getState().setConnected(true);
+    // 첫 접속뿐 아니라 네트워크가 끊겼다 이어질 때도 호출되므로 매번 세션을 복구한다.
+    const onConnect = () => {
+      const state = useAppStore.getState();
+      state.setConnected(true);
+      // 다른 탭이 localStorage를 덮어썼을 수 있어 이 탭의 세션을 우선한다.
+      const sessionId = state.sessionId ?? localStorage.getItem('davinci_sessionId');
+      const reconnectToken = state.sessionId
+        ? state.reconnectToken
+        : localStorage.getItem('davinci_reconnectToken');
+      if (sessionId && reconnectToken) {
+        s.emit('lobby:rejoin', { sessionId, reconnectToken });
+      }
+    };
     const onDisconnect = () => useAppStore.getState().setConnected(false);
     const onSessionAssigned = ({
       sessionId,
@@ -28,7 +43,15 @@ export function useSocket(): Socket {
       sessionId: string;
       nickname: string;
       reconnectToken: string;
-    }) => useAppStore.getState().setSession(sessionId, nickname, reconnectToken);
+    }) => {
+      const state = useAppStore.getState();
+      state.setSession(sessionId, nickname, reconnectToken);
+      if (state.room) {
+        // 끊긴 사이 게임이 중단됐을 수 있다. 진행 중이면 서버가 상태를 다시 보낸다.
+        state.setGame(null);
+        s.emit('room:join', { roomId: state.room.room.roomId });
+      }
+    };
     const onLobbyState = (lobby: LobbyState) => useAppStore.getState().setLobby(lobby);
     const onRoomState = (room: RoomState | null) => useAppStore.getState().setRoom(room);
     const onGameState = (payload: {
@@ -46,8 +69,11 @@ export function useSocket(): Socket {
     }) => useAppStore.getState().setChatHistory(scope, messages);
     const onError = ({ code, message }: { code?: string; message: string }) => {
       if (code === 'SESSION_EXPIRED') {
-        localStorage.removeItem('davinci_sessionId');
-        localStorage.removeItem('davinci_reconnectToken');
+        useAppStore.getState().clearSession();
+      }
+      if (code === 'ROOM_JOIN_FAILED') {
+        useAppStore.getState().reset();
+        navigate('/lobby');
       }
       useAppStore.getState().setError(message);
     };
@@ -63,14 +89,9 @@ export function useSocket(): Socket {
     s.on('error', onError);
 
     if (s.connected) {
-      useAppStore.getState().setConnected(true);
-    }
-    s.connect();
-
-    const savedSession = localStorage.getItem('davinci_sessionId');
-    const reconnectToken = localStorage.getItem('davinci_reconnectToken');
-    if (savedSession && reconnectToken) {
-      s.emit('lobby:rejoin', { sessionId: savedSession, reconnectToken });
+      onConnect();
+    } else {
+      s.connect();
     }
 
     return () => {

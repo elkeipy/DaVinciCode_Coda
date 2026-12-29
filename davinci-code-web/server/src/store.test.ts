@@ -68,3 +68,32 @@ describe('reconnectSession', () => {
     expect(broadcast).not.toContain(session.reconnectToken);
   });
 });
+
+describe('nicknames', () => {
+  const online = (store: AppStore) => store.getLobbyState().onlineUsers.map((u) => u.nickname);
+
+  it('are numbered only while the same name is connected', () => {
+    const store = new AppStore();
+    store.registerSession('s1', 'kim');
+    expect(store.registerSession('s2', 'kim').nickname).toBe('kim#2');
+    store.removeSocket('s1');
+    store.removeSocket('s2');
+    expect(store.registerSession('s3', 'kim').nickname).toBe('kim');
+  });
+
+  it('stay unique when a user reconnects after the name was reused', () => {
+    const store = new AppStore();
+    const first = store.registerSession('s1', 'kim');
+    store.removeSocket('s1');
+    store.registerSession('s2', 'kim');
+    store.reconnectSession('s3', first.sessionId, first.reconnectToken);
+    expect(online(store).sort()).toEqual(['kim', 'kim#2']);
+  });
+
+  it('do not leave a duplicate user when one socket joins twice', () => {
+    const store = new AppStore();
+    store.registerSession('s1', 'kim');
+    store.registerSession('s1', 'lee');
+    expect(online(store)).toEqual(['lee']);
+  });
+});

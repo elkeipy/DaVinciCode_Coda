@@ -17,6 +17,7 @@ interface GameView {
 interface AppState {
   connected: boolean;
   sessionId: string | null;
+  reconnectToken: string | null;
   nickname: string | null;
   lobby: LobbyState | null;
   room: RoomState | null;
@@ -26,6 +27,7 @@ interface AppState {
   error: string | null;
   setConnected: (v: boolean) => void;
   setSession: (sessionId: string, nickname: string, reconnectToken: string) => void;
+  clearSession: () => void;
   setLobby: (lobby: LobbyState) => void;
   setRoom: (room: RoomState | null) => void;
   setGame: (game: GameView | null) => void;
@@ -38,6 +40,7 @@ interface AppState {
 export const useAppStore = create<AppState>((set) => ({
   connected: false,
   sessionId: null,
+  reconnectToken: null,
   nickname: null,
   lobby: null,
   room: null,
@@ -50,7 +53,12 @@ export const useAppStore = create<AppState>((set) => ({
     localStorage.setItem('davinci_sessionId', sessionId);
     localStorage.setItem('davinci_reconnectToken', reconnectToken);
     localStorage.setItem('davinci_nickname', nickname);
-    set({ sessionId, nickname });
+    set({ sessionId, nickname, reconnectToken });
+  },
+  clearSession: () => {
+    localStorage.removeItem('davinci_sessionId');
+    localStorage.removeItem('davinci_reconnectToken');
+    set({ sessionId: null, reconnectToken: null, room: null, game: null, roomMessages: [] });
   },
   setLobby: (lobby) => set({ lobby }),
   setRoom: (room) => set({ room }),

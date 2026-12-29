@@ -23,10 +23,12 @@ export function useSocket(): Socket {
     const onSessionAssigned = ({
       sessionId,
       nickname,
+      reconnectToken,
     }: {
       sessionId: string;
       nickname: string;
-    }) => useAppStore.getState().setSession(sessionId, nickname);
+      reconnectToken: string;
+    }) => useAppStore.getState().setSession(sessionId, nickname, reconnectToken);
     const onLobbyState = (lobby: LobbyState) => useAppStore.getState().setLobby(lobby);
     const onRoomState = (room: RoomState | null) => useAppStore.getState().setRoom(room);
     const onGameState = (payload: {
@@ -45,6 +47,7 @@ export function useSocket(): Socket {
     const onError = ({ code, message }: { code?: string; message: string }) => {
       if (code === 'SESSION_EXPIRED') {
         localStorage.removeItem('davinci_sessionId');
+        localStorage.removeItem('davinci_reconnectToken');
       }
       useAppStore.getState().setError(message);
     };
@@ -65,8 +68,9 @@ export function useSocket(): Socket {
     s.connect();
 
     const savedSession = localStorage.getItem('davinci_sessionId');
-    if (savedSession) {
-      s.emit('lobby:rejoin', { sessionId: savedSession });
+    const reconnectToken = localStorage.getItem('davinci_reconnectToken');
+    if (savedSession && reconnectToken) {
+      s.emit('lobby:rejoin', { sessionId: savedSession, reconnectToken });
     }
 
     return () => {

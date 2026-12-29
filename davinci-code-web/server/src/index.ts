@@ -2,8 +2,8 @@ import express from 'express';
 import cors from 'cors';
 import { createServer } from 'node:http';
 import { Server } from 'socket.io';
-import type { NumberValue } from '@davinci/shared';
-import { buildPlayerView } from '@davinci/shared';
+import type { NumberValue, PlayerSession } from '@davinci/shared';
+import { buildClientGameState } from '@davinci/shared';
 import { AppStore } from './store.js';
 import { parseClientOrigins, resolveCorsOrigin } from './corsOrigins.js';
 
@@ -56,12 +56,18 @@ function emitGame(roomId: string): void {
     if (!session) {
       continue;
     }
+    const gameState = buildClientGameState(currentGame, sessionId);
     io.to(session.socketId).emit('game:state', {
-      gameState: currentGame,
-      playerView: buildPlayerView(currentGame, sessionId),
+      gameState,
+      playerView: gameState.boards,
       mySessionId: sessionId,
     });
   }
+}
+
+/** reconnectToken은 본인 소켓에만 보낸다. 방·로비로 브로드캐스트하지 말 것. */
+function emitSessionAssigned({ socketId, sessionId, nickname, reconnectToken }: PlayerSession): void {
+  io.to(socketId).emit('session:assigned', { sessionId, nickname, reconnectToken });
 }
 
 function broadcastRoomChats(roomId: string): void {
@@ -76,18 +82,18 @@ io.on('connection', (socket) => {
       return;
     }
     const session = store.registerSession(socket.id, nickname);
-    socket.emit('session:assigned', { sessionId: session.sessionId, nickname: session.nickname });
+    emitSessionAssigned(session);
     socket.emit('chat:history', { scope: 'lobby', messages: store.lobbyChats });
     emitLobby();
   });
 
-  socket.on('lobby:rejoin', ({ sessionId }: { sessionId: string }) => {
-    const session = store.reconnectSession(socket.id, sessionId);
+  socket.on('lobby:rejoin', ({ sessionId, reconnectToken }: { sessionId: string; reconnectToken?: string }) => {
+    const session = store.reconnectSession(socket.id, sessionId, reconnectToken);
     if (!session) {
       socket.emit('error', { code: 'SESSION_EXPIRED', message: '세션이 만료되었습니다. 다시 입장해주세요.' });
       return;
     }
-    socket.emit('session:assigned', { sessionId: session.sessionId, nickname: session.nickname });
+    emitSessionAssigned(session);
     if (session.roomId) {
       socket.join(`room:${session.roomId}`);
       emitRoom(session.roomId);

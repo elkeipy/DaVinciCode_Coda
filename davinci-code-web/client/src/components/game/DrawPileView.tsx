@@ -15,7 +15,7 @@ export default function DrawPileView({ tiles }: Props) {
   const sorted = sortDrawPileForDisplay(tiles);
 
   return (
-    <section className="rounded-xl bg-surface-2 p-3">
+    <section data-pile className="rounded-xl bg-surface-2 p-3">
       <div className="flex items-center justify-between mb-2">
         <h2 className="font-semibold text-sm">남은 더미</h2>
         <span className="text-xs text-slate-400">{tiles.length}장</span>

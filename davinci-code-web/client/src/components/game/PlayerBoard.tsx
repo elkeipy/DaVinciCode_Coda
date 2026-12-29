@@ -21,7 +21,11 @@ export default function PlayerBoardView({
   canSelect,
 }: Props) {
   return (
-    <div className={`rounded-xl p-3 ${isCurrentTurn ? 'ring-2 ring-primary' : 'bg-surface-2'}`}>
+    <div
+      data-player={board.sessionId}
+      data-own={isOwn || undefined}
+      className={`rounded-xl p-3 ${isCurrentTurn ? 'ring-2 ring-primary' : 'bg-surface-2'}`}
+    >
       <div className="flex items-center gap-2 mb-2">
         <span className="font-semibold">{board.nickname}</span>
         {board.spectator && <span className="text-xs text-amber-400">관전</span>}
@@ -29,7 +33,7 @@ export default function PlayerBoardView({
       </div>
       <div className="flex flex-wrap gap-1 py-1">
         {board.tiles.map((tile, index) => (
-          <div key={tile.id} className="shrink-0 p-1">
+          <div key={tile.id} data-tile={tile.id} className="relative shrink-0 p-1">
             <Tile
               tile={tile}
               isOwn={isOwn}

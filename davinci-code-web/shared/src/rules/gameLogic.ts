@@ -340,9 +340,16 @@ export function resolveDrawCooldown(game: GameState, now = Date.now()): GameStat
   return startGuessDeadline(updated, now);
 }
 
+/** 숨김 타일에서 값·조커 여부를 알 수 있는 정보를 제거한다. value는 자리표시자다. */
+function maskTile(tile: Tile, position: number): Tile {
+  return { id: tile.id, value: 'joker', color: tile.color, revealed: false, position };
+}
+
 export function buildPlayerView(game: GameState, viewerId: string, now = Date.now()): Record<string, PlayerBoard> {
   const currentId = game.turnOrder[game.currentTurnIndex];
   const hideDrawnTile = isDrawCooldownActive(game, now) && game.drawnTileId !== null;
+  // 초기 배분 대기 중에는 미배치 조커가 맨 끝에 있어 순서만으로 드러난다.
+  const hideInitialOrder = game.drawCooldownEndsAt !== null && game.drawnTileId === null;
   const result: Record<string, PlayerBoard> = {};
   for (const [id, board] of Object.entries(game.boards)) {
     let tiles = board.tiles;
@@ -352,17 +359,15 @@ export function buildPlayerView(game: GameState, viewerId: string, now = Date.no
     if (id === viewerId) {
       result[id] = { ...board, tiles };
     } else {
+      if (hideInitialOrder) {
+        tiles = [...tiles].sort(
+          (a, b) => a.color.localeCompare(b.color) || a.id.localeCompare(b.id),
+        );
+      }
       result[id] = {
         ...board,
-        tiles: tiles.map((t) =>
-          t.revealed
-            ? t
-            : {
-                ...t,
-                value: 'joker' as const,
-                jokerAssignedValue: undefined,
-              },
-        ),
+        jokerReady: true,
+        tiles: tiles.map((t, index) => (t.revealed ? { ...t, position: index } : maskTile(t, index))),
       };
     }
   }
@@ -371,4 +376,13 @@ export function buildPlayerView(game: GameState, viewerId: string, now = Date.no
 
 export function enterPlayingPhase(game: GameState): GameState {
   return beginTurn({ ...game, phase: 'playing', canContinueTurn: false });
+}
+
+/** 클라이언트로 보내는 게임 상태. 서버의 GameState를 그대로 전송하면 상대 패가 노출된다. */
+export function buildClientGameState(game: GameState, viewerId: string, now = Date.now()): GameState {
+  return {
+    ...game,
+    boards: buildPlayerView(game, viewerId, now),
+    drawPile: game.drawPile.map(maskTile),
+  };
 }

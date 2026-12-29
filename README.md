@@ -6,7 +6,7 @@
 
 설치 없이 브라우저에서 바로 즐기는 **2~4인 실시간 다빈치코드**
 
-[![Version](https://img.shields.io/badge/version-1.1.2-5eead4)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.2.0-5eead4)](CHANGELOG.md)
 [![Deploy](https://github.com/elkeipy/DaVinciCode_Coda/actions/workflows/deploy-pages.yml/badge.svg)](https://github.com/elkeipy/DaVinciCode_Coda/actions/workflows/deploy-pages.yml)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React_19-20232A?logo=react)
@@ -42,6 +42,7 @@
 | ⏱️ **늘어지지 않는 턴** | 추리 제한 시간은 30초입니다. |
 | 🃏 **조커 포함 26장** | 원하는 숫자로 위장한 조커가 추리를 흔듭니다. |
 | 💬 **로비·방 채팅** | 상대를 모으고, 게임 중에도 대화할 수 있습니다. |
+| 🎆 **찰진 효과** | 패를 받고, 맞히고, 틀릴 때마다 화면 효과와 효과음, 진동이 따라옵니다. |
 | 👀 **탈락 후 관전** | 타일이 모두 공개되어도 남은 승부를 지켜볼 수 있습니다. |
 
 ## 플레이 방법

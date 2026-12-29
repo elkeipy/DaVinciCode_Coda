@@ -38,3 +38,4 @@ YYYY-MM-DD HH:mm | command | summary | linked files
 2026-12-29 22:44 | save | 버전 1.1.1 — VERSION·README 배지·CHANGELOG(1.1.0 누락분 포함) 갱신 | [[CHANGELOG]], [[VERSION]]
 2026-12-29 23:05 | save | 자동 재접속·닉네임 번호 수정, 버전 1.1.2 | [[CHANGELOG]], [[VERSION]]
 2026-12-29 23:33 | save | 게임 이펙트·효과음·진동, 타일 줄바꿈, 기록 전체 보기 | [[CHANGELOG]]
+2026-12-29 23:35 | save | 버전 1.2.0 — develop에서 main으로 릴리스 PR | [[CHANGELOG]], [[VERSION]]

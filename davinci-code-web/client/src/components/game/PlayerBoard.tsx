@@ -27,7 +27,7 @@ export default function PlayerBoardView({
         {board.spectator && <span className="text-xs text-amber-400">관전</span>}
         {isCurrentTurn && <span className="text-xs text-primary">턴</span>}
       </div>
-      <div className="flex gap-1 overflow-x-auto py-1">
+      <div className="flex flex-wrap gap-1 py-1">
         {board.tiles.map((tile, index) => (
           <div key={tile.id} className="shrink-0 p-1">
             <Tile

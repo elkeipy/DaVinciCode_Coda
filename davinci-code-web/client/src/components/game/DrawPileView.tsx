@@ -23,7 +23,7 @@ export default function DrawPileView({ tiles }: Props) {
       {sorted.length === 0 ? (
         <p className="text-sm text-slate-500">더미가 비었습니다.</p>
       ) : (
-        <div className="flex gap-0.5 overflow-x-auto py-0.5">
+        <div className="flex flex-wrap gap-0.5 py-0.5">
           {sorted.map((tile) => (
             <div
               key={tile.id}

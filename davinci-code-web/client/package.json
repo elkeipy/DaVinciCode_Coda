@@ -9,6 +9,7 @@
     "build:pages": "node ../scripts/build-client-pages.mjs",
     "preview": "vite preview",
     "preview:pages": "vite preview --base /DaVinciCode_Coda/",
+    "test": "vitest run src",
     "test:e2e": "playwright test"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "@vitejs/plugin-react": "^4.4.1",
     "tailwindcss": "^4.1.7",
     "typescript": "^5.8.3",
-    "vite": "^6.3.5"
+    "vite": "^6.3.5",
+    "vitest": "^3.2.4"
   }
 }

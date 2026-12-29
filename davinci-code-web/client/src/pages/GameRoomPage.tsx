@@ -13,6 +13,8 @@ import JokerPlacementPanel from '../components/game/JokerPlacementPanel';
 import DrawCooldownBanner from '../components/game/DrawCooldownBanner';
 import GuessDeadlineBanner from '../components/game/GuessDeadlineBanner';
 import DrawPileView from '../components/game/DrawPileView';
+import FeedbackToggles from '../components/game/FeedbackToggles';
+import { useGameEffects } from '../effects/useGameEffects';
 
 export default function GameRoomPage() {
   const { roomId } = useParams<{ roomId: string }>();
@@ -25,6 +27,7 @@ export default function GameRoomPage() {
   const [guessTarget, setGuessTarget] = useState<{ sessionId: string; index: number } | null>(null);
   const [showGuess, setShowGuess] = useState(false);
   const [cooldownTick, setCooldownTick] = useState(0);
+  const { stageRef, layerRef } = useGameEffects(game?.gameState ? game : null);
 
   const drawCooldownEndsAt = game?.gameState?.drawCooldownEndsAt ?? null;
   const guessDeadlineEndsAt = game?.gameState?.guessDeadlineEndsAt ?? null;
@@ -133,6 +136,7 @@ export default function GameRoomPage() {
 
   return (
     <PortraitGameLayout
+      boardsRef={stageRef}
       header={
         <>
               {isDrawCooldown && drawCooldownEndsAt && (
@@ -148,9 +152,12 @@ export default function GameRoomPage() {
               {room.players.map((p) => p.nickname).join(', ')}
             </p>
           </div>
-          <button type="button" onClick={handleLeave} className="text-sm text-slate-400 min-h-[44px] px-2">
-            나가기
-          </button>
+          <div className="flex shrink-0 items-center">
+            <FeedbackToggles />
+            <button type="button" onClick={handleLeave} className="text-sm text-slate-400 min-h-[44px] px-2">
+              나가기
+            </button>
+          </div>
         </div>
         </>
       }
@@ -212,7 +219,7 @@ export default function GameRoomPage() {
             </p>
           )}
           {isFinished && gameState?.winnerNickname && (
-            <div className="text-center py-4 rounded-xl bg-primary/20 border border-primary">
+            <div data-winner className="text-center py-4 rounded-xl bg-primary/20 border border-primary">
               <p className="text-xl font-bold text-primary">🎉 {gameState.winnerNickname} 승리!</p>
               {isHost && (
                 <button
@@ -274,6 +281,7 @@ export default function GameRoomPage() {
       }
       overlay={
         <>
+          <div ref={layerRef} aria-hidden className="fixed inset-0 z-30 overflow-hidden pointer-events-none" />
           {needsJoker && myBoard && (
             <JokerPlacementPanel
               onPlace={(assignedValue) => {

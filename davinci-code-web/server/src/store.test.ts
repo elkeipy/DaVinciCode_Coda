@@ -1,5 +1,43 @@
-import { describe, expect, it } from 'vitest';
-import { AppStore } from './store.js';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AppStore, SESSION_RETENTION_MS } from './store.js';
+
+describe('disconnected sessions', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  const onlineNames = (store: AppStore) => store.getLobbyState().onlineUsers.map((u) => u.nickname);
+
+  it('disappear from the online list immediately', () => {
+    const store = new AppStore();
+    store.registerSession('s1', 'stays');
+    store.registerSession('s2', 'leaves');
+    store.removeSocket('s2');
+    expect(onlineNames(store)).toEqual(['stays']);
+  });
+
+  it('can reconnect within the retention time and then stay registered', () => {
+    const store = new AppStore();
+    const { sessionId, reconnectToken } = store.registerSession('old', 'player');
+    store.removeSocket('old');
+    vi.advanceTimersByTime(SESSION_RETENTION_MS - 1);
+    expect(store.reconnectSession('new', sessionId, reconnectToken)).not.toBeNull();
+    vi.advanceTimersByTime(SESSION_RETENTION_MS * 2);
+    expect(onlineNames(store)).toEqual(['player']);
+  });
+
+  it('are deleted after the retention time', () => {
+    const store = new AppStore();
+    const { sessionId, reconnectToken } = store.registerSession('old', 'player');
+    store.removeSocket('old');
+    vi.advanceTimersByTime(SESSION_RETENTION_MS);
+    expect(store.sessions.size).toBe(0);
+    expect(store.reconnectSession('new', sessionId, reconnectToken)).toBeNull();
+  });
+});
 
 describe('reconnectSession', () => {
   it('rejects a session id without its reconnect token', () => {

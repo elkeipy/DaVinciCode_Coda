@@ -34,3 +34,5 @@ YYYY-MM-DD HH:mm | command | summary | linked files
 2026-12-29 22:12 | save | README 랜딩페이지형 개편 — 플레이 CTA·스크린샷·룰 요약, v1.1.0 반영 | [[README]]
 2026-12-29 22:23 | save | 상대 패 노출 수정 — game:state에 숨김 타일·더미 값 마스킹, 타일 id 재부여 | [[concepts/game-rules]]
 2026-12-29 22:31 | save | 세션 가로채기 수정 — 재접속에 비밀 reconnectToken 필수화 | [[projects/project-davinci-code]]
+2026-12-29 22:42 | save | 로비 접속자 목록 수정 — 끊긴 세션 즉시 숨김, 5분 후 삭제 | [[projects/project-davinci-code]]
+2026-12-29 22:44 | save | 버전 1.1.1 — VERSION·README 배지·CHANGELOG(1.1.0 누락분 포함) 갱신 | [[CHANGELOG]], [[VERSION]]
